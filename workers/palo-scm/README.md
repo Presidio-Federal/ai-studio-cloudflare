@@ -17,6 +17,6 @@ Path = `/workers/palo-scm`. No Cloudflare Access.
 
 ## AI Studio connector
 - URL: `https://<worker>.workers.dev/mcp`, Sign-in = Presidio AD
-- Header fields: `X-SCM-TSG-ID`, `X-SCM-CLIENT-ID`, `X-SCM-CLIENT-SECRET`
+- Header fields: `X-SCM-TSG-ID`, `X-SCM-CLIENT-ID`, `X-SCM-CLIENT-SECRET`, optional `X-SCM-FOLDER` (default folder, otherwise "Migration")
 
 Credentials are read per request and exchanged for an SCM OAuth2 token (scope `tsg_id:<id>`), cached in memory until 120s before expiry, with one retry on 401. They are never stored or logged.

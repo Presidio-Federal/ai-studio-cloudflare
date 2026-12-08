@@ -1,11 +1,12 @@
 import { clientCredentialsToken, fetchWithRetry, readCapped } from "@ai-studio/shared";
 import { resource } from "./resources";
 
+export const DEFAULT_FOLDER = "Migration";
 export const API_BASE = "https://api.strata.paloaltonetworks.com";
 export const TOKEN_URL = "https://auth.apps.paloaltonetworks.com/am/oauth2/access_token";
 const SKEW_MS = 120_000; // refresh 120s before expiry
 
-export interface Creds { tsgId: string; clientId: string; clientSecret: string }
+export interface Creds { tsgId: string; clientId: string; clientSecret: string; folder: string }
 
 export function readCreds(request: Request): Creds {
   const h = (n: string) => request.headers.get(n)?.trim();
@@ -13,7 +14,7 @@ export function readCreds(request: Request): Creds {
   if (!tsgId) throw new Error("X-SCM-TSG-ID header is not configured on the connector");
   if (!clientId) throw new Error("X-SCM-CLIENT-ID header is not configured on the connector");
   if (!clientSecret) throw new Error("X-SCM-CLIENT-SECRET header is not configured on the connector");
-  return { tsgId, clientId, clientSecret };
+  return { tsgId, clientId, clientSecret, folder: h("x-scm-folder") || DEFAULT_FOLDER };
 }
 
 export interface ScmResult { status: number; ok: boolean; data: unknown; truncated?: boolean }
@@ -27,13 +28,13 @@ export class ScmClient {
   }
 
   /** Authenticated call; retries once with a fresh token on 401. */
-  async request(method: string, path: string, query?: Record<string, string | number | undefined>, body?: unknown): Promise<ScmResult> {
+  async request(method: string, path: string, query?: Record<string, string | number | undefined>, body?: unknown, timeoutMs?: number): Promise<ScmResult> {
     const url = new URL(API_BASE + path);
     for (const [k, v] of Object.entries(query ?? {})) if (v !== undefined && v !== "") url.searchParams.set(k, String(v));
     for (let attempt = 0; ; attempt++) {
       const headers: Record<string, string> = { accept: "application/json", authorization: `Bearer ${await this.token(attempt > 0)}` };
       if (body !== undefined) headers["content-type"] = "application/json";
-      const res = await fetchWithRetry(url.toString(), { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+      const res = await fetchWithRetry(url.toString(), { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }, timeoutMs ? { timeoutMs } : {});
       if (res.status === 401 && attempt === 0) { await res.body?.cancel(); continue; }
       const { text, truncated } = await readCapped(res);
       let data: unknown = text;
@@ -48,10 +49,7 @@ export class ScmClient {
     const q: Record<string, string> = {};
     if (r.scope !== "none") {
       if (snippet && r.snippetScope) q.snippet = snippet;
-      else {
-        if (!folder) throw new Error(`folder is required for type "${type}"`);
-        q.folder = folder;
-      }
+      else q.folder = folder || this.creds.folder; // default "Migration" (or X-SCM-FOLDER)
     }
     if (r.positioned) q.position = position === "post" ? "post" : "pre";
     return q;
@@ -61,12 +59,13 @@ export class ScmClient {
   async listAll(type: string, q: Record<string, string>, name?: string) {
     const r = resource(type);
     const limit = r.limit ?? 500;
+    if (r.nameOnly && !name) throw new Error(`type "${type}" cannot be listed in full; look it up by name or names`);
     if (name) q = { ...q, name };
     const seen = new Set<string>();
     const items: any[] = [];
     let offset = 0, total: number | undefined;
     for (let page = 0; page < 100; page++) {
-      const res = await this.request("GET", r.path, { ...q, limit, offset });
+      const res = await this.request("GET", r.path, { ...q, limit, offset }, undefined, r.timeoutMs);
       if (!res.ok) {
         if (name && res.status === 404) return { items: [], ok: true as const };
         return { ok: false as const, status: res.status, data: res.data, items };
@@ -82,5 +81,20 @@ export class ScmClient {
       if (name || batch.length === 0 || (total !== undefined ? offset >= total : batch.length < limit)) break;
     }
     return { items, ok: true as const };
+  }
+
+  /** Exact-name lookups (limit 10 each). 404 means absent; other errors are reported. */
+  async getByNames(type: string, q: Record<string, string>, names: string[]) {
+    const r = resource(type);
+    const items: any[] = [];
+    for (const name of names) {
+      const res = await this.request("GET", r.path, { ...q, name, limit: 10 }, undefined, r.timeoutMs);
+      if (res.status === 404) continue;
+      if (!res.ok) return { ok: false as const, status: res.status, data: res.data, items };
+      const d = res.data as any;
+      const batch: any[] = Array.isArray(d) ? d : d?.data ?? (d && d.name ? [d] : []);
+      items.push(...batch.filter((i) => i?.name === name));
+    }
+    return { ok: true as const, items };
   }
 }
