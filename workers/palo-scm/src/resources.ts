@@ -9,8 +9,12 @@ export interface Resource {
   snippetScope?: boolean;
   /** Only GET by name/list allowed. */
   readOnly?: boolean;
-  /** Page size cap used for listing. */
+  /** Listing without a name is refused (huge catalog, e.g. applications). */
+  nameOnly?: boolean;
+  /** Page size used for listing (default 500). */
   limit?: number;
+  /** Read timeout in ms (default 30s, as in the Python server). */
+  timeoutMs?: number;
 }
 
 const obj = (n: string, extra: Partial<Resource> = {}): Resource => ({ path: `/config/objects/v1/${n}`, ...extra });
@@ -27,7 +31,7 @@ export const RESOURCES: Record<string, Resource> = {
   zone: { path: "/config/network/v1/zones", snippetScope: true },
   folder: { path: "/config/setup/v1/folders", scope: "none" },
   snippet: { path: "/config/setup/v1/snippets", scope: "none" },
-  application: obj("applications", { readOnly: true, limit: 100 }),
+  application: obj("applications", { readOnly: true, nameOnly: true, limit: 100, timeoutMs: 120_000 }),
   "external-dynamic-list": obj("external-dynamic-lists"),
   "url-category": sec("url-categories"),
   "application-filter": obj("application-filters"),
@@ -44,8 +48,16 @@ export const RESOURCES: Record<string, Resource> = {
 
 export const RESOURCE_TYPES = Object.keys(RESOURCES) as [string, ...string[]];
 
+/** The Python server used endpoint names (plural, e.g. "external-dynamic-lists"); accept those too. */
+const ALIASES: Record<string, string> = {};
+for (const [k, r] of Object.entries(RESOURCES)) ALIASES[r.path.split("/").pop()!] = k;
+
+export function canonicalType(type: string): string {
+  return RESOURCES[type] ? type : ALIASES[type] ?? type;
+}
+
 export function resource(type: string): Resource {
-  const r = RESOURCES[type];
+  const r = RESOURCES[canonicalType(type)];
   if (!r) throw new Error(`unknown type "${type}"; use one of: ${RESOURCE_TYPES.join(", ")}`);
   return r;
 }
