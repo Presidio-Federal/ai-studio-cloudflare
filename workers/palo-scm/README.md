@@ -3,7 +3,7 @@
 Remote MCP Worker for Palo Alto Strata Cloud Manager (SCM), replacing the Python `scm_mcp_server.py`.
 Tools: `scm_list`, `scm_get`, `scm_create`, `scm_update`, `scm_delete`, `scm_api_request`, `scm_import_config`.
 Candidate config only: there is no commit or push tool, and `scm_api_request` refuses push endpoints.
-Field shapes and usage guidance live in [`skills/scm.md`](skills/scm.md).
+Field shapes and usage guidance live in [`skills/palo-scm/SKILL.md`](skills/palo-scm/SKILL.md).
 
 ## Local dev
 ```bash
