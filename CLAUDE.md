@@ -46,6 +46,8 @@ Each Worker ships `skills/<name>/SKILL.md` (frontmatter name and description, to
 - Production branch = `main`. A wrong branch causes "root directory not found".
 - Build command: blank. Deploy command: `npx wrangler deploy`.
 - Access off.
+- Build watch paths: include `workers/<name>/*` and `packages/shared/*`, so only affected Workers rebuild on pushes to main and on PRs.
+- Preview builds: turn OFF in the project settings. On PR branches Cloudflare runs `npx wrangler preview`, which fails with "Your Wrangler configuration is missing a `previews` block". If previews are ever wanted, add a `previews` block with the four `ENTRA_*` vars to `wrangler.jsonc` instead.
 - URL: `https://<name>.nfr-us-presidio.workers.dev/mcp`. Custom domain `presidio.tech` is planned, not set up.
 - The preview/PR check stays red until the Worker exists; this is expected for a new Worker's first PR.
 
@@ -59,7 +61,7 @@ Each Worker ships `skills/<name>/SKILL.md` (frontmatter name and description, to
 6. Write `skills/<name>/` (SKILL.md + reference/), tagging unverified items.
 7. Run `npm install`, then typecheck and build from the Worker folder.
 8. Open one PR for the Worker. Do NOT deploy.
-9. After the user approves and merges: create the Workers Builds project (settings above), then add the AI Studio connector (URL `/mcp`, sign-in Presidio AD, vendor header fields).
+9. After the user approves and merges: create the Workers Builds project (settings above, including watch paths and Preview builds off), then add the AI Studio connector (URL `/mcp`, sign-in Presidio AD, vendor header fields).
 10. Verify against the live vendor; until then state it is unverified.
 
 ## Process rules
