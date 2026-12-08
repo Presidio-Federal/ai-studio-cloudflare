@@ -13,7 +13,7 @@ cd workers/palo-scm && npx wrangler dev
 
 ## Cloudflare Workers Builds
 Path = `/workers/palo-scm`. No Cloudflare Access.
-`ENTRA_AUDIENCES` in `wrangler.jsonc` is copied from `jamf`; set it to this Worker's own Entra app registration before deploying.
+`ENTRA_AUDIENCES` in `wrangler.jsonc` is the shared Presidio AD audience used by all Workers. Do not set a per-Worker audience.
 
 ## AI Studio connector
 - URL: `https://<worker>.workers.dev/mcp`, Sign-in = Presidio AD
