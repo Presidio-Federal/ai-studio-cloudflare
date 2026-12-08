@@ -63,7 +63,7 @@ export function registerScmTools(server: McpServer, client: ScmClient) {
   }));
 
   server.registerTool("scm_update", {
-    description: "Update a resource by id (PUT). security-rule: merge=true (default) reads the current rule, drops id/folder/snippet/device/policy_type, overlays the payload, then PUTs. All other types (including nat-rule) are a full PUT with no merge; send the whole object (nat-rule: include disabled).",
+    description: "Update a resource by id (PUT). security-rule: merge=true (default) reads the current rule, drops id/folder/snippet/device/policy_type, overlays the payload, then PUTs. All other types (including nat-rule) are a full PUT with no merge; send the whole object (nat-rule: include disabled; the source docstring says patch but it is a PUT). security-rule merge: a non-200 read returns that status with step read current rule and sends nothing.",
     inputSchema: { type, id: z.string(), payload, merge: z.boolean().default(true).describe("security-rule only") },
   }, guard(async (a: any) => {
     assertWritable(a.type);
