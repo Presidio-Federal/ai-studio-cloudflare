@@ -75,10 +75,11 @@ export async function clientCredentialsToken(
   clientId: string,
   clientSecret: string,
   scope?: string,
+  opts: { skewMs?: number; force?: boolean } = {},
 ): Promise<string> {
   const key = await sha256(`${tokenUrl}|${clientId}|${clientSecret}|${scope ?? ""}`);
   const hit = tokenCache.get(key);
-  if (hit && hit.exp > Date.now() + 30_000) return hit.token;
+  if (!opts.force && hit && hit.exp > Date.now() + (opts.skewMs ?? 30_000)) return hit.token;
   const body = new URLSearchParams({ grant_type: "client_credentials", client_id: clientId, client_secret: clientSecret });
   if (scope) body.set("scope", scope);
   const res = await fetchWithRetry(tokenUrl, {
