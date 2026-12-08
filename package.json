@@ -1,0 +1,11 @@
+{
+  "name": "ai-studio-cloudflare",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*", "workers/*"],
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present"
+  },
+  "engines": { "node": ">=20" }
+}
