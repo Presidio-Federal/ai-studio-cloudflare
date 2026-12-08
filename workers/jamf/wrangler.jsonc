@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "jamf",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "vars": {
+    "ENTRA_JWKS_URL": "https://login.microsoftonline.com/7f7268a4-7179-4a42-9837-40255b1c21e5/discovery/v2.0/keys",
+    "ENTRA_ISSUER": "https://login.microsoftonline.com/7f7268a4-7179-4a42-9837-40255b1c21e5/v2.0,https://sts.windows.net/7f7268a4-7179-4a42-9837-40255b1c21e5/",
+    "ENTRA_TENANT_ID": "7f7268a4-7179-4a42-9837-40255b1c21e5",
+    "ENTRA_AUDIENCES": "api://14781186-bb8f-4d4a-ade0-243c4512ebe7,14781186-bb8f-4d4a-ade0-243c4512ebe7"
+  }
+}
