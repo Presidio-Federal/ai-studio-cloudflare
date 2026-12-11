@@ -3,7 +3,7 @@
 Remote MCP Worker for Jamf Pro, replacing the Python `jamf-mcp` container.
 Generic tools only: `jamf_list`, `jamf_get`, `jamf_create`, `jamf_update`, `jamf_delete`, `jamf_api_request`.
 Each takes a `path` (starts with `/`) and optional `query`/`body`, plus `api`: `pro` (default, `/api`) or `classic` (`/JSSResource`, XML bodies as raw strings).
-Agent skills teach the paths and payloads.
+Agent skills teach the paths and payloads: [`skills/jamf/SKILL.md`](skills/jamf/SKILL.md).
 
 ## Local dev
 ```bash
