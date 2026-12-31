@@ -1,6 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { createMcpHandler } from "agents/mcp";
-import { authenticate, registerCrudTools } from "@ai-studio/shared";
+import { authenticateAccess, registerCrudTools } from "@ai-studio/shared";
 import { cmlBackend, type CmlEnv } from "./client";
 
 /**
@@ -17,7 +17,7 @@ function buildServer(request: Request, env: CmlEnv) {
 export default {
   async fetch(request: Request, env: CmlEnv, ctx: ExecutionContext): Promise<Response> {
     if (new URL(request.url).pathname !== "/mcp") return new Response("Not found", { status: 404 });
-    const auth = await authenticate(request, env);
+    const auth = await authenticateAccess(request, env);
     if ("response" in auth) return auth.response;
     return createMcpHandler(buildServer(request, env))(request, env, ctx);
   },

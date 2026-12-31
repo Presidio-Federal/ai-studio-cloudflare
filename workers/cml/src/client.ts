@@ -1,7 +1,7 @@
-import { credentialHeader, fetchWithRetry, normalizeBaseUrl, type ApiBackend, type AuthEnv } from "@ai-studio/shared";
+import { credentialHeader, fetchWithRetry, normalizeBaseUrl, type AccessEnv, type ApiBackend } from "@ai-studio/shared";
 import { checkEndpoint } from "./allowlist";
 
-export interface CmlEnv extends AuthEnv {
+export interface CmlEnv extends AccessEnv {
   /** Fixed CML address. Never taken from a request, so the Access token can't be sent elsewhere. */
   CML_URL: string;
   /** Worker secrets: Cloudflare Access service token for the tunnel hostname. */
