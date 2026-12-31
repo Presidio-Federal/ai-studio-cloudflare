@@ -85,3 +85,36 @@ export async function authenticate(
     return { response: unauthorized("Invalid or expired token") };
   }
 }
+
+/** For Workers that sit behind a Cloudflare Access application (with Managed OAuth) instead of Entra. */
+export interface AccessEnv {
+  /** e.g. https://yourteam.cloudflareaccess.com */
+  ACCESS_TEAM_DOMAIN: string;
+  /** The Access application's audience (AUD) tag. */
+  ACCESS_AUD: string;
+}
+
+/**
+ * Validate the signed Cf-Access-Jwt-Assertion header that Access adds after sign-in.
+ * Fails closed, so a route that isn't behind Access serves nothing.
+ */
+export async function authenticateAccess(
+  request: Request,
+  env: AccessEnv,
+): Promise<{ identity: Identity } | { response: Response }> {
+  const team = (env.ACCESS_TEAM_DOMAIN ?? "").replace(/\/+$/, "");
+  if (!team || !env.ACCESS_AUD) return { response: unauthorized("Server auth is not configured") };
+  const token = request.headers.get("cf-access-jwt-assertion");
+  if (!token) return { response: unauthorized("Missing Cloudflare Access token") };
+  try {
+    const { payload } = await jwtVerify(token, jwks(`${team}/cdn-cgi/access/certs`), {
+      issuer: team,
+      audience: env.ACCESS_AUD,
+      algorithms: ["RS256"],
+      requiredClaims: ["exp", "iat", "aud", "iss"],
+    });
+    return { identity: { email: payload.email as string | undefined, claims: payload } };
+  } catch {
+    return { response: unauthorized("Invalid or expired token") };
+  }
+}
