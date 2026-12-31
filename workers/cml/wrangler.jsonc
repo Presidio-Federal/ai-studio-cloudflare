@@ -9,8 +9,6 @@
     // Zero Trust team domain, e.g. https://yourteam.cloudflareaccess.com
     "ACCESS_TEAM_DOMAIN": "",
     // AUD tag of the Access application in front of this Worker
-    "ACCESS_AUD": "",
-    // Public hostname of the Cloudflare Tunnel in front of CML, e.g. https://cml.example.com
-    "CML_URL": ""
+    "ACCESS_AUD": ""
   }
 }

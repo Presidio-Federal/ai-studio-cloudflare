@@ -28,7 +28,7 @@ Not yet tested. There are [reports](https://github.com/anthropics/claude-ai-mcp/
 ## CML and deploy
 1. Cloudflare Tunnel: publish CML on a hostname. For a self-signed CML certificate set `noTLSVerify` on that tunnel route.
 2. Protect that hostname with an Access application whose only policy is **Service Auth** for one service token.
-3. `wrangler.jsonc`: set `CML_URL` to that hostname.
+3. Worker secret `CML_URL`: that hostname, with `https://`. It is a secret only to keep it out of this public repo.
 4. Worker secrets: `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET`.
 5. Workers Builds: project `cml`, path `/workers/cml`, branch `main`, deploy command `npx wrangler deploy`.
 

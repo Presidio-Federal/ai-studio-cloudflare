@@ -2,7 +2,7 @@ import { credentialHeader, fetchWithRetry, normalizeBaseUrl, type AccessEnv, typ
 import { checkEndpoint } from "./allowlist";
 
 export interface CmlEnv extends AccessEnv {
-  /** Fixed CML address. Never taken from a request, so the Access token can't be sent elsewhere. */
+  /** Worker secret. Fixed CML address. Never taken from a request, so the Access token can't be sent elsewhere. */
   CML_URL: string;
   /** Worker secrets: Cloudflare Access service token for the tunnel hostname. */
   CF_ACCESS_CLIENT_ID?: string;
