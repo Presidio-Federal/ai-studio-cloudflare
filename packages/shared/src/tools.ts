@@ -26,6 +26,8 @@ export interface ApiBackend {
   /** Headers for this request only (built from per-request credentials). Never log these. */
   headers: () => Promise<Record<string, string>> | Record<string, string>;
   maxResponseBytes?: number;
+  /** Optional guard: throw to refuse a method + path (endpoint allowlist). */
+  check?: (method: string, pathname: string) => void;
 }
 
 const pathSchema = z.string().describe("API path starting with /, e.g. /v1/things. Not a full URL.");
@@ -34,6 +36,7 @@ const bodySchema = z.unknown().optional().describe("JSON request body, or a raw 
 
 async function call(b: ApiBackend, method: string, path: string, query?: Record<string, string>, body?: unknown, api?: string) {
   const p = validatePath(path);
+  b.check?.(method, new URL(`https://x${p}`).pathname);
   if (api !== undefined && !(b.apis as string[] | undefined ?? []).includes(api)) throw new Error(`unknown api "${api}"; use ${(b.apis ?? []).join(" | ")}`);
   const base = typeof b.baseUrl === "function" ? b.baseUrl(api) : b.baseUrl;
   const url = new URL(base.replace(/\/$/, "") + p);
